@@ -30,4 +30,16 @@ contract PasswordStoreTest is Test {
         vm.expectRevert(PasswordStore.PasswordStore__NotOwner.selector);
         passwordStore.getPassword();
     }
+
+    function test_anyone_can_set_password(address randomAddress) public {
+        vm.assume(owner != randomAddress);
+        vm.startPrank(randomAddress);
+        string memory expectedPassword = "hackedPassword";
+        passwordStore.setPassword(expectedPassword);
+        vm.stopPrank();
+
+        vm.startPrank(owner);
+        string memory actualPassword = passwordStore.getPassword();
+        assertEq(actualPassword, expectedPassword);
+    }
 }
